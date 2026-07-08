@@ -1,0 +1,135 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateProductDTO } from './dtos/create-product.dto';
+import { UpdateProductDTO } from './dtos/update-product.dto';
+import { RpcException } from '@nestjs/microservices';
+
+@Injectable()
+export class ProductsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreateProductDTO) {
+    try {
+      return await this.prisma.product.create({ data: dto });
+    } catch (error: any) {
+      if (error.code === 'P2002') {
+        throw new RpcException({
+          status: 409,
+          message: 'El producto ya existe',
+        });
+      }
+
+      throw new RpcException({
+        status: 500,
+        message: 'Error al intentar registrar el producto',
+      });
+    }
+  }
+
+  async findAll() {
+    try {
+      return await this.prisma.product.findMany({
+        where: { isActive: true },
+      });
+    } catch (error) {
+      throw new RpcException({
+        status: 500,
+        message: 'Error al intentar mostrar los productos',
+      });
+    }
+  }
+
+  async findOne(id: string) {
+    try {
+      const product = await this.prisma.product.findUnique({
+        where: { id: id },
+      });
+
+      if (!product) {
+        throw new RpcException({
+          status: 404,
+          message: `Producto con ID ${id} no encontrado`,
+        });
+      }
+
+      return product;
+    } catch (error) {
+      if (error instanceof RpcException) throw error;
+
+      throw new RpcException({
+        status: 500,
+        message: 'Error al intentar buscar el producto - ' + error,
+      });
+    }
+  }
+
+  async update(id: string, dto: UpdateProductDTO) {
+    await this.findOne(id);
+
+    try {
+      return await this.prisma.product.update({
+        where: { id: id },
+        data: dto,
+      });
+    } catch (error: any) {
+      if (error.code === 'P2002') {
+        throw new RpcException({
+          status: 409,
+          message: 'El producto ya existe',
+        });
+      }
+
+      throw new RpcException({
+        status: 500,
+        message: 'Error interno al actualizar el producto',
+      });
+    }
+  }
+
+  async remove(id: string) {
+    await this.findOne(id);
+
+    try {
+      return await this.prisma.product.delete({
+        where: { id: id },
+      });
+    } catch (error) {
+      throw new RpcException({
+        status: 500,
+        message: 'Error interno al eliminar el producto',
+      });
+    }
+  }
+
+  async softDelete(id: string) {
+    await this.findOne(id);
+
+    try {
+      return await this.prisma.product.update({
+        where: { id: id },
+        data: { isActive: false },
+      });
+    } catch (error) {
+      throw new RpcException({
+        status: 500,
+        message: 'Error interno al deshabilitar el producto',
+      });
+    }
+  }
+
+  async active(id: string) {
+    await this.findOne(id);
+
+    try {
+      return await this.prisma.product.update({
+        where: { id: id },
+        data: { isActive: true },
+      });
+    } catch (error) {
+      throw new RpcException({
+        status: 500,
+        message: 'Error interno al habilitar el producto',
+      });
+    }
+  }
+}
