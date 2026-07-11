@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
-import { ProductsMsController } from './products-ms.controller';
+import { CategoriesController } from './categories.controller';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { envConfig } from 'src/config/env.validation';
 
 @Module({
-  controllers: [ProductsMsController],
+  controllers: [CategoriesController],
   imports: [
     ClientsModule.register([
       {
-        name: 'PRODUCTS-MS-CLIENT',
+        name: 'CATEGORIES-MS',
         transport: Transport.TCP,
         options: {
-          host: envConfig.PRODUCTS_MS_HOST,
-          port: envConfig.PRODUCTS_MS_PORT,
+          host: envConfig.CATEGORIES_MS_HOST,
+          port: envConfig.CATEGORIES_MS_PORT,
         },
       },
     ]),
   ],
 })
-export class ProductsMsModule {}
+export class CategoriesModule {}

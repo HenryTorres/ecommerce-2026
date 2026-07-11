@@ -34,13 +34,13 @@ export class ProductsController {
     return await this.service.remove(id);
   }
 
-  @MessagePattern({ cmd: 'products.disable' })
-  async softDelete(@Payload('id') id: string) {
-    return await this.service.softDelete(id);
+  @MessagePattern({ cmd: 'products.deactivate' })
+  async deactivate(@Payload('id') id: string) {
+    return await this.service.deactivate(id);
   }
 
-  @MessagePattern({ cmd: 'products.enable' })
-  async active(@Payload('id') id: string) {
-    return await this.service.active(id);
+  @MessagePattern({ cmd: 'products.activate' })
+  async activate(@Payload('id') id: string) {
+    return await this.service.activate(id);
   }
 }

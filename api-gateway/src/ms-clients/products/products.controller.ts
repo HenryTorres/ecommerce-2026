@@ -71,25 +71,29 @@ export class ProductsController {
     );
   }
 
-  // PATCH /products/:id
+  // PATCH /products/deactivate/:id
   // Desabilita un producto por su identificador.
-  @Patch('/disable/:id')
+  @Patch('/deactivate/:id')
   disable(@Param('id') id: string) {
-    return this.clientProductsMS.send({ cmd: 'products.disable' }, { id }).pipe(
-      catchError((err) => {
-        throw new HttpException(err.message, err.status);
-      }),
-    );
+    return this.clientProductsMS
+      .send({ cmd: 'products.deactivate' }, { id })
+      .pipe(
+        catchError((err) => {
+          throw new HttpException(err.message, err.status);
+        }),
+      );
   }
 
-  // PATCH /products/:id
+  // PATCH /products/activate/:id
   // Habilita un producto por su identificador.
-  @Patch('/enable/:id')
+  @Patch('/activate/:id')
   enable(@Param('id') id: string) {
-    return this.clientProductsMS.send({ cmd: 'products.enable' }, { id }).pipe(
-      catchError((err) => {
-        throw new HttpException(err.message, err.status);
-      }),
-    );
+    return this.clientProductsMS
+      .send({ cmd: 'products.activate' }, { id })
+      .pipe(
+        catchError((err) => {
+          throw new HttpException(err.message, err.status);
+        }),
+      );
   }
 }

@@ -1,119 +1,153 @@
-# Sistema de Microservicios para Ecommerce (Prácticas 2026)
+# Ecommerce 2026 - Microservicios con NestJS y Prisma
 
-Este proyecto consiste en una arquitectura de microservicios diseñada con **NestJS** y **Prisma ORM**, utilizando **MySQL** como motor de bases de datos relacionales independientes y comunicación interna mediante el protocolo **TCP**.
+Este repositorio contiene una arquitectura básica de microservicios para un ecommerce, desarrollada con NestJS y Prisma. La comunicación entre el gateway y los microservicios se realiza mediante TCP, mientras que el API Gateway expone endpoints HTTP para el cliente.
 
 ---
 
-## 🚀 Arquitectura del Proyecto
+## 🧱 Servicios incluidos
 
-El sistema está compuesto por los siguientes servicios distribuidos en directorios independientes:
-
-1. **[api-gateway]**: Puerta de enlace HTTP pública. Se encarga de recibir las peticiones de los clientes, aplicar validaciones de datos y redirigir los comandos correspondientes a los microservicios internos mediante sockets TCP.
-2. **[products-ms]**: Microservicio encargado de gestionar el ciclo de vida de los productos. Cuenta con su propia base de datos MySQL gestionada con Prisma.
+- api-gateway: punto de entrada HTTP para el cliente.
+- products-ms: microservicio encargado del catálogo de productos.
+- categories-ms: microservicio encargado del manejo de categorías.
 
 ```mermaid
 graph TD
-    Client[Cliente / Postman / Navegador] -->|HTTP /3000| Gateway[API Gateway]
-    Gateway -->|TCP /3001| ProductsMS[Products Microservice]
-    ProductsMS -->|Prisma Client| DBProducts[(MySQL: products-db)]
+    Client[Cliente / Postman / Navegador] -->|HTTP| Gateway[API Gateway :3000]
+    Gateway -->|TCP| ProductsMS[Products MS :3001]
+    Gateway -->|TCP| CategoriesMS[Categories MS :3002]
+    ProductsMS --> DBProducts[(MySQL)]
+    CategoriesMS --> DBCategories[(PostgreSQL)]
 ```
 
 ---
 
-## ⚙️ Mapeo de Puertos y Servicios
+## 🔧 Puertos y configuración
 
-| Servicio | Tipo | Protocolo | Host | Puerto | Base de Datos (MySQL) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **API Gateway** | Gateway | HTTP | `localhost` | `3000` | *N/A* |
-| **Products MS** | Microservicio | TCP | `localhost` | `3001` | `products-db` (Puerto 3306) |
-
----
-
-## 🛠️ Requisitos Previos
-
-Para ejecutar este proyecto de forma local, asegúrate de contar con:
-- **Node.js** (Versión 18 o superior recomendada)
-- **pnpm** (Gestor de paquetes utilizado en los microservicios)
-- **MySQL Server** activo en el puerto `3306`
+| Servicio      | Tipo | Puerto | Base de datos            |
+| :------------ | :--- | :----: | :----------------------- |
+| api-gateway   | HTTP |  3000  | Sin base de datos propia |
+| products-ms   | TCP  |  3001  | MySQL                    |
+| categories-ms | TCP  |  3002  | PostgreSQL               |
 
 ---
 
-## 🔧 Configuración del Entorno (.env)
+## 🛠️ Requisitos previos
 
-Debes crear o validar la existencia de un archivo `.env` en la raíz de cada microservicio con las siguientes variables:
+Asegúrate de tener instalado:
 
-### 1. En [api-gateway/.env]
+- Node.js 18 o superior
+- pnpm
+- MySQL en ejecución
+- PostgreSQL en ejecución
+
+---
+
+## ⚙️ Variables de entorno
+
+### api-gateway
+
+Crea un archivo .env dentro de api-gateway con:
+
 ```env
 HOST=localhost
 PORT=3000
-
 PRODUCTS_MS_HOST=localhost
 PRODUCTS_MS_PORT=3001
+CATEGORIES_MS_HOST=localhost
+CATEGORIES_MS_PORT=3002
 ```
 
-### 2. En [products-ms/.env]
+### products-ms
+
 ```env
-HOST="localhost"
+HOST=localhost
 PORT=3001
-NODE_ENV="development"
-DATABASE_URL="mysql://username:password@localhost:3306/products-db"
+NODE_ENV=development
+DATABASE_URL=mysql://usuario:password@localhost:3306/products_db
 ```
 
-> [!NOTE]  
-> Reemplaza `username` y `password` en las cadenas de conexión con tus credenciales locales de MySQL.
+### categories-ms
+
+```env
+HOST=localhost
+PORT=3002
+NODE_ENV=development
+DATABASE_URL=postgresql://usuario:password@localhost:5432/categories_db
+```
 
 ---
 
-## 📦 Inicialización y Puesta en Marcha
+## ▶️ Ejecución local
 
-Sigue estos pasos en orden para cada uno de los directorios:
+Desde la raíz del proyecto, instala dependencias en cada servicio:
 
-### Paso 1: Instalación de Dependencias
-Accede a cada directorio (`api-gateway`, `products-ms`) y ejecuta:
 ```bash
-pnpm install
+cd api-gateway && pnpm install
+cd ../products-ms && pnpm install
+cd ../categories-ms && pnpm install
 ```
 
-### Paso 2: Generar el Cliente de Prisma y Sincronizar la BD
-En el directorio **[products-ms]**, ejecuta los siguientes comandos para crear las tablas en tu base de datos local y generar el cliente TypeScript:
+Luego, en cada microservicio, genera el cliente de Prisma y sincroniza la base de datos:
+
 ```bash
-npx prisma generate
-npx prisma db push
+pnpm exec prisma generate
+pnpm exec prisma db push
 ```
 
-### Paso 3: Iniciar los Servicios en Modo Desarrollo
-Ejecuta el siguiente comando en terminales separadas para cada uno de los tres directorios:
+Finalmente, inicia cada servicio en una terminal distinta:
+
 ```bash
-pnpm run start:dev
+cd api-gateway && pnpm run start:dev
+cd products-ms && pnpm run start:dev
+cd categories-ms && pnpm run start:dev
 ```
 
 ---
 
-## 📡 Endpoints del API Gateway (HTTP)
+## 📡 Endpoints del API Gateway
 
-El API Gateway expone las siguientes rutas REST para interactuar con los productos a través de su controlador [products.controller.ts]:
+Actualmente el gateway expone operaciones HTTP para productos:
 
-- **`GET /products`**: Obtiene la lista de todos los productos activos.
-- **`GET /products/:id`**: Busca un producto específico por su UUID.
-- **`POST /products`**: Registra un nuevo producto.
-- **`PATCH /products/:id`**: Modifica los atributos de un producto existente.
-- **`DELETE /products/:id`**: Elimina físicamente un producto.
-- **`PATCH /products/disable/:id`**: Deshabilita temporalmente un producto (`isActive: false`).
-- **`PATCH /products/enable/:id`**: Habilita un producto deshabilitado (`isActive: true`).
+- GET /products
+- GET /products/:id
+- POST /products
+- PATCH /products/:id
+- DELETE /products/:id
+- PATCH /products/deactivate/:id
+- PATCH /products/activate/:id
+
+---
+
+## 🛰️ Patrones de mensajes de los microservicios
+
+### products-ms
+
+- products.findAll
+- products.findOne
+- products.create
+- products.update
+- products.remove
+- products.deactivate
+- products.activate
+
+### categories-ms
+
+- categories.create
+- categories.findAll
+- categories.findOne
+- categories.update
+- categories.remove
+- categories.deactivate
+- categories.activate
 
 ---
 
-## 🛰️ Patrones de Mensajes TCP (Microservicios Internos)
+## 📁 Estructura general
 
-Los microservicios responden a los siguientes patrones de mensajes definidos mediante NestJS `@MessagePattern`:
+```text
+api-gateway/
+products-ms/
+categories-ms/
+```
 
-### Microservicio de Productos (`products-ms`)
-- `{ cmd: 'products.findAll' }`
-- `{ cmd: 'products.findOne' }` (Requiere `{ id }`)
-- `{ cmd: 'products.create' }` (Requiere DTO de creación)
-- `{ cmd: 'products.update' }` (Requiere DTO de actualización)
-- `{ cmd: 'products.remove' }` (Requiere `{ id }`)
-- `{ cmd: 'products.disable' }` (Requiere `{ id }`)
-- `{ cmd: 'products.enable' }` (Requiere `{ id }`)
-
----
+Cada servicio tiene su propia configuración, dependencias y base de datos.

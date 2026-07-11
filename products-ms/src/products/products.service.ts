@@ -101,7 +101,7 @@ export class ProductsService {
     }
   }
 
-  async softDelete(id: string) {
+  async deactivate(id: string) {
     await this.findOne(id);
 
     try {
@@ -117,7 +117,7 @@ export class ProductsService {
     }
   }
 
-  async active(id: string) {
+  async activate(id: string) {
     await this.findOne(id);
 
     try {

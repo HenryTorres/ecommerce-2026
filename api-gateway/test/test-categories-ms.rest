@@ -1,0 +1,35 @@
+@host=http://localhost:3000
+
+GET {{ host }}/categories HTTP/1.1
+###
+
+POST {{ host }}/categories HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "Crepes",
+  "description": "Toda clase de tortas"
+}
+###
+
+GET {{ host }}/products/20250f38-b522-4ea5-a089-4a4872f42b322 HTTP/1.1
+###
+
+PATCH {{ host }}/products/20250f38-b522-4ea5-a089-4a4872f42b32 HTTP/1.1
+Content-Type: application/json
+
+{
+  "id": "20250f38-b522-4ea5-a089-4a4872f42b32",   
+  "name": "Pie de Manzana",
+  "price": 10.00
+}
+###
+
+DELETE {{ host }}/products/b3d7b53d-a6c1-451b-b9f0-31e9f5835a3d HTTP/1.1
+###
+
+PATCH {{ host }}/products/disable/20250f38-b522-4ea5-a089-4a4872f42b32 HTTP/1.1
+###
+
+PATCH {{ host }}/products/enable/20250f38-b522-4ea5-a089-4a4872f42b32 HTTP/1.1
+###

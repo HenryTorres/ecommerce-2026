@@ -8,18 +8,18 @@ import {
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { catchError } from 'rxjs';
-import { CreateProductDTO } from './dtos/create-product.dto';
+import { CreateCategoryDTO } from './dtos/create-category.dto';
 
-@Controller('products')
-export class ProductsMsController {
+@Controller('categories')
+export class CategoriesController {
   constructor(
-    @Inject('PRODUCTS-MS-CLIENT')
-    private readonly clientProductsMS: ClientProxy,
+    @Inject('CATEGORIES-MS')
+    private readonly clientCategoriesMS: ClientProxy,
   ) {}
 
   @Get()
   findAll() {
-    return this.clientProductsMS.send({ cmd: 'products.findAll' }, {}).pipe(
+    return this.clientCategoriesMS.send({ cmd: 'categories.findAll' }, {}).pipe(
       catchError((err) => {
         throw new HttpException(err.message, err.status);
       }),
@@ -27,8 +27,8 @@ export class ProductsMsController {
   }
 
   @Post()
-  create(@Body() dto: CreateProductDTO) {
-    return this.clientProductsMS.send({ cmd: 'products.create' }, dto).pipe(
+  create(@Body() dto: CreateCategoryDTO) {
+    return this.clientCategoriesMS.send({ cmd: 'categories.create' }, dto).pipe(
       catchError((err) => {
         throw new HttpException(err.message, err.status);
       }),

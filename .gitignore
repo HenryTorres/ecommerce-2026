@@ -1,5 +1,4 @@
 # Repositories & Sub-projects to ignore
-categories-ms/
 **/.git/
 .git/
 
@@ -7,11 +6,13 @@ categories-ms/
 generated/
 api-gateway/generated/
 products-ms/generated/
+categories-ms/generated/
 
 # Dependency directories
 node_modules/
 api-gateway/node_modules/
 products-ms/node_modules/
+categories-ms/node_modules/
 jspm_packages/
 web_modules/
 
@@ -19,6 +20,7 @@ web_modules/
 dist/
 api-gateway/dist/
 products-ms/dist/
+categories-ms/dist/
 build/
 out/
 .next/
@@ -29,6 +31,7 @@ out/
 .env
 api-gateway/.env
 products-ms/.env
+categories-ms/.env
 .env.local
 .env.development.local
 .env.test.local
