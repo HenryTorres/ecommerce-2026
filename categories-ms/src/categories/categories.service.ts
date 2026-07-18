@@ -8,6 +8,21 @@ import { UpdateCategoryDTO } from './dtos/update-category.dto';
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async categoryExists(id: number) {
+    try {
+      const category = await this.prisma.category.findUnique({
+        where: { id: id },
+      });
+
+      return !!category; // true si existe o false si no existe la categoría
+    } catch (error) {
+      throw new RpcException({
+        status: 500,
+        message: 'Error interno al habilitar la categoría',
+      });
+    }
+  }
+
   async create(dto: CreateCategoryDTO) {
     try {
       return await this.prisma.category.create({ data: dto });

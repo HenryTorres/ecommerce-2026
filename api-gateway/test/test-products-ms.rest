@@ -7,12 +7,12 @@ POST {{ host }}/products HTTP/1.1
 Content-Type: application/json
 
 {
-  "name": "Suspiro Limeño",
+  "name": "Torta 3 Leches",
   "description": "Postre maravilloso",
-  "price": 4.50,
-  "stock":10,
+  "price": 15.50,
+  "stock":20,
   "isActive": true,
-  "categoryId": 9
+  "categoryId": 1
 }
 ###
 

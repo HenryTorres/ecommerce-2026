@@ -6,6 +6,9 @@ interface IEnvConfig {
   PORT: number;
   NODE_ENV: string;
   DATABASE_URL: string;
+
+  CATEGORIES_MS_HOST: string;
+  CATEGORIES_MS_PORT: number;
 }
 
 export const envSchema = Joi.object<IEnvConfig>({
@@ -13,6 +16,9 @@ export const envSchema = Joi.object<IEnvConfig>({
   PORT: Joi.number().integer().min(3000).max(65535).default(3000),
   NODE_ENV: Joi.string().required().default('development'),
   DATABASE_URL: Joi.string().required(),
+
+  CATEGORIES_MS_HOST: Joi.string().required(),
+  CATEGORIES_MS_PORT: Joi.number().required(),
 }).unknown(true);
 
 const { error, value } = envSchema.validate(process.env) as {

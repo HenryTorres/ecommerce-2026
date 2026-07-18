@@ -8,6 +8,11 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 export class CategoriesController {
   constructor(private readonly service: CategoriesService) {}
 
+  @MessagePattern({ cmd: 'categories.exists' })
+  async categoryExists(@Payload('id', ParseIntPipe) id: number) {
+    return await this.service.categoryExists(id);
+  }
+
   @MessagePattern({ cmd: 'categories.create' })
   async create(@Payload() dto: CreateCategoryDTO) {
     return await this.service.create(dto);

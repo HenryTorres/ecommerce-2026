@@ -1,17 +1,44 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateProductDTO } from './dtos/create-product.dto';
 import { UpdateProductDTO } from './dtos/update-product.dto';
-import { RpcException } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject('CATEGORIES_MS') private categoriesClient: ClientProxy,
+  ) {}
 
   async create(dto: CreateProductDTO) {
     try {
+      console.log(dto);
+
+      //1. Validamos si la categoría existe
+      const exists = await firstValueFrom(
+        await this.categoriesClient.send(
+          { cmd: 'categories.exists' },
+          { id: dto.categoryId },
+        ),
+      );
+
+      console.log(exists);
+
+      // 2. Si no existe lanzamos un error 404
+      if (!exists) {
+        throw new RpcException({
+          status: 404,
+          message: `La categoría ${dto.categoryId} no existe`,
+        });
+      }
+
+      // 3. Si existe continuamos con el registro
       return await this.prisma.product.create({ data: dto });
     } catch (error: any) {
+      if (error instanceof RpcException) throw error;
+
       if (error.code === 'P2002') {
         throw new RpcException({
           status: 409,
