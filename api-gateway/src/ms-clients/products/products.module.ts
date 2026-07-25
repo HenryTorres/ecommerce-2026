@@ -11,17 +11,12 @@ import { ProductsController } from './products.controller';
  */
 @Module({
   imports: [
-    // Registra los clientes de microservicios
     ClientsModule.register([
       {
-        // Nombre del cliente para inyectarlo en controladores
         name: 'PRODUCTS-MS',
-        // Especifica el transporte: TCP (protocolo de comunicación)
-        transport: Transport.TCP,
-        // Opciones de conexión: host y puerto del microservicio de productos
+        transport: Transport.NATS,
         options: {
-          host: envConfig.PRODUCTS_MS_HOST,
-          port: envConfig.PRODUCTS_MS_PORT,
+          servers: envConfig.NATS_SERVERS,
         },
       },
     ]),

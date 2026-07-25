@@ -6,10 +6,9 @@ import { Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
   const app = await NestFactory.createMicroservice(AppModule, {
-    transport: Transport.TCP,
+    transport: Transport.NATS,
     options: {
-      host: envConfig.HOST,
-      port: envConfig.PORT,
+      servers: envConfig.NATS_SERVERS,
     },
   });
 
@@ -23,9 +22,6 @@ async function bootstrap() {
 
   await app.listen();
 
-  Logger.log(
-    `Microservicio ejecutándose en: http://${envConfig.HOST}:${envConfig.PORT}`,
-    'Categories-MS',
-  );
+  Logger.log(`Microservicio ejecutándose`, 'Categories-MS');
 }
 bootstrap();

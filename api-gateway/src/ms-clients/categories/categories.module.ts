@@ -9,10 +9,9 @@ import { envConfig } from 'src/config/env.validation';
     ClientsModule.register([
       {
         name: 'CATEGORIES-MS',
-        transport: Transport.TCP,
+        transport: Transport.NATS,
         options: {
-          host: envConfig.CATEGORIES_MS_HOST,
-          port: envConfig.CATEGORIES_MS_PORT,
+          servers: envConfig.NATS_SERVERS,
         },
       },
     ]),
