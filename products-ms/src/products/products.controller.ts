@@ -43,4 +43,9 @@ export class ProductsController {
   async activate(@Payload('id') id: string) {
     return await this.service.activate(id);
   }
+
+  @MessagePattern({ cmd: 'products.validateIDs' })
+  async validateIDs(@Payload() ids: string[]) {
+    return await this.service.validateIDs(ids);
+  }
 }

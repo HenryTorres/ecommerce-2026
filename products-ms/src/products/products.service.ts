@@ -159,4 +159,26 @@ export class ProductsService {
       });
     }
   }
+
+  async validateIDs(ids: string[]) {
+    //Quitamos los ids duplicados
+    ids = [...new Set(ids)];
+
+    //Recuperamos los productos de los ids
+    const products = await this.prisma.product.findMany({
+      where: {
+        id: { in: ids },
+        isActive: true,
+      },
+    });
+
+    if (products.length !== ids.length) {
+      throw new RpcException({
+        status: 400,
+        message: 'Hay productos que no existen!',
+      });
+    }
+
+    return products;
+  }
 }
